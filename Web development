@@ -1,0 +1,83 @@
+# Web-development-
+document.addEventListener('DOMContentLoaded', loadTasks);
+
+const taskInput = document.getElementById('taskInput');
+const taskList = document.getElementById('taskList');
+
+// --- Core Functionality ---
+
+function addTask() {
+    const taskText = taskInput.value.trim();
+
+    if (taskText === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    createTaskElement(taskText, false); // Create the task element
+    saveTasks(); // Save the updated list to localStorage
+    taskInput.value = ""; // Clear the input field
+}
+
+function createTaskElement(text, isCompleted) {
+    const li = document.createElement('li');
+    li.innerHTML = `
+        <span>${text}</span>
+        <button class="delete-btn" onclick="removeTask(this)">Delete</button>
+    `;
+    
+    // Set completion status
+    if (isCompleted) {
+        li.classList.add('completed');
+    }
+
+    // Toggle completion on click (excluding the delete button)
+    li.addEventListener('click', function(event) {
+        if (!event.target.classList.contains('delete-btn')) {
+            li.classList.toggle('completed');
+            saveTasks(); // Save changes
+        }
+    });
+
+    taskList.appendChild(li);
+}
+
+function removeTask(deleteButton) {
+    const li = deleteButton.parentNode;
+    taskList.removeChild(li);
+    saveTasks(); // Save changes
+}
+
+
+// --- Local Storage Functions ---
+
+function saveTasks() {
+    const tasks = [];
+    taskList.querySelectorAll('li').forEach(li => {
+        tasks.push({
+            text: li.querySelector('span').textContent,
+            completed: li.classList.contains('completed')
+        });
+    });
+    // Store the array as a JSON string
+    localStorage.setItem('todoTasks', JSON.stringify(tasks));
+}
+
+function loadTasks() {
+    // Retrieve the JSON string and parse it back into an array
+    const savedTasks = JSON.parse(localStorage.getItem('todoTasks'));
+    
+    if (savedTasks) {
+        savedTasks.forEach(task => {
+            createTaskElement(task.text, task.completed);
+        });
+    }
+}
+
+// Optional: Allow pressing 'Enter' to add a task
+taskInput.addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        addTask();
+    }
+});
+
